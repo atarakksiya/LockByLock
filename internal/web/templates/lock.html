@@ -1,31 +1,22 @@
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{if .Opened}}Замок открыт{{else}}Замок {{.Position}}{{end}} — LockByLock</title>
-    <link rel="stylesheet" href="/static/game.css">
-</head>
-<body>
-    <header class="site-header">
-        <a class="brand" href="/">LockByLock</a>
-    </header>
-    <main>
-        <section class="lock" aria-labelledby="lock-title">
-            {{if .Opened}}
-            <h1 id="lock-title">Замок открыт!</h1>
-            <a class="button" href="/play">Решить загадку снова</a>
-            {{else}}
-            <h1 id="lock-title">Замок {{.Position}}</h1>
-            <p class="prompt">{{.Prompt}}</p>
-            <form action="/attempts" method="post">
-                <label for="answer">Ответ</label>
-                <input id="answer" name="answer" type="text" autocomplete="off" required{{if .Error}} aria-invalid="true" aria-describedby="answer-error"{{end}}>
-                {{if .Error}}<p class="error" id="answer-error">{{.Error}}</p>{{end}}
-                <button type="submit">Проверить ответ</button>
-            </form>
-            {{end}}
-        </section>
-    </main>
-</body>
-</html>
+{{if .Opened}}{{template "head" "Замок открыт"}}{{else}}{{template "head" (printf "Замок %d" .Position)}}{{end}}
+<section class="lock" aria-labelledby="lock-title">
+    <p class="player">Игрок — {{.Nickname}}</p>
+    {{if .Opened}}
+    <h1 id="lock-title">Замок открыт!</h1>
+    {{if .Error}}<p class="error" role="status">{{.Error}}</p>{{end}}
+    <a class="button" href="/">Начать новую игру</a>
+    {{else}}
+    <h1 id="lock-title">Замок {{.Position}}</h1>
+    <p class="prompt">{{.Prompt}}</p>
+    <form action="/attempts" method="post">
+        <input type="hidden" name="lock_position" value="{{.Submission.LockPosition}}">
+        <input type="hidden" name="submission_id" value="{{.Submission.ID}}">
+        <input type="hidden" name="session_key" value="{{.Submission.SessionKey}}">
+        <label for="answer">Ответ</label>
+        <input id="answer" name="answer" type="text" autocomplete="off" required{{if .Error}} aria-invalid="true" aria-describedby="answer-error"{{end}}>
+        {{if .Error}}<p class="error" id="answer-error">{{.Error}}</p>{{end}}
+        <button type="submit">Проверить ответ</button>
+    </form>
+    {{end}}
+</section>
+{{template "foot"}}

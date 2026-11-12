@@ -48,6 +48,21 @@ h1 {
     line-height: 1.55;
 }
 
+.player {
+    margin: 0 0 0.5rem;
+    color: #48615b;
+    overflow-wrap: anywhere;
+}
+
+.continue {
+    margin: 1.25rem 0 0;
+}
+
+.continue a {
+    color: #176253;
+    font-weight: 600;
+}
+
 form {
     display: grid;
     gap: 0.5rem;

@@ -1,0 +1,12 @@
+{{template "head" "Игра"}}
+<section class="lock" aria-labelledby="home-title">
+    <h1 id="home-title">Начать игру</h1>
+    <form action="/sessions" method="post">
+        <label for="nickname">Псевдоним</label>
+        <input id="nickname" name="nickname" type="text" autocomplete="nickname" required{{if .NicknameError}} aria-invalid="true" aria-describedby="nickname-error"{{end}}>
+        {{if .NicknameError}}<p class="error" id="nickname-error">Введи псевдоним длиной до 40 символов.</p>{{end}}
+        <button type="submit">Начать игру</button>
+    </form>
+    {{if .Continue}}<p class="continue"><a href="/play">Продолжить игру</a></p>{{end}}
+</section>
+{{template "foot"}}

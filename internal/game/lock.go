@@ -3,6 +3,7 @@ package game
 import "strings"
 
 type Lock struct {
+	ID            int
 	Position      int
 	Prompt        string
 	correctAnswer string
@@ -16,16 +17,16 @@ const (
 	AnswerCorrect   AnswerResult = "correct"
 )
 
-func FirstLock() Lock {
+func NewLock(id, position int, prompt, correctAnswer string) Lock {
 	return Lock{
-		Position:      1,
-		Prompt:        "Продолжи ряд 2, 4, 8, … Каждое следующее число вдвое больше предыдущего.",
-		correctAnswer: "16",
+		ID:            id,
+		Position:      position,
+		Prompt:        prompt,
+		correctAnswer: correctAnswer,
 	}
 }
 
-func (lock Lock) CheckAnswer(answer string) AnswerResult {
-	answer = strings.TrimSpace(answer)
+func (lock Lock) checkAnswer(answer string) AnswerResult {
 	if answer == "" {
 		return AnswerEmpty
 	}
