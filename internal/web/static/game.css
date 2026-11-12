@@ -1,0 +1,100 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #172627;
+    background: #eff4f2;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.site-header {
+    padding: 1rem max(1rem, calc((100% - 46rem) / 2));
+    background: #173c37;
+}
+
+.brand {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+main {
+    padding: clamp(2rem, 8vw, 5rem) 1rem;
+}
+
+.lock {
+    max-width: 33rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #d1ded9;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 1.15;
+}
+
+.prompt {
+    margin: 0 0 1.75rem;
+    line-height: 1.55;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+label {
+    font-weight: 600;
+}
+
+input {
+    width: 100%;
+    border: 1px solid #687d75;
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    color: inherit;
+    font: inherit;
+}
+
+input[aria-invalid="true"] {
+    border-color: #9a3324;
+}
+
+.error {
+    margin: 0;
+    color: #9a3324;
+}
+
+button, .button {
+    display: inline-block;
+    justify-self: start;
+    margin-top: 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.7rem 1rem;
+    background: #176253;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover {
+    background: #134e42;
+}
+
+:focus-visible {
+    outline: 3px solid #bd681e;
+    outline-offset: 3px;
+}

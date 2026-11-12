@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{if .Opened}}Замок открыт{{else}}Замок {{.Position}}{{end}} — LockByLock</title>
+    <link rel="stylesheet" href="/static/game.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/">LockByLock</a>
+    </header>
+    <main>
+        <section class="lock" aria-labelledby="lock-title">
+            {{if .Opened}}
+            <h1 id="lock-title">Замок открыт!</h1>
+            <a class="button" href="/play">Решить загадку снова</a>
+            {{else}}
+            <h1 id="lock-title">Замок {{.Position}}</h1>
+            <p class="prompt">{{.Prompt}}</p>
+            <form action="/attempts" method="post">
+                <label for="answer">Ответ</label>
+                <input id="answer" name="answer" type="text" autocomplete="off" required{{if .Error}} aria-invalid="true" aria-describedby="answer-error"{{end}}>
+                {{if .Error}}<p class="error" id="answer-error">{{.Error}}</p>{{end}}
+                <button type="submit">Проверить ответ</button>
+            </form>
+            {{end}}
+        </section>
+    </main>
+</body>
+</html>
