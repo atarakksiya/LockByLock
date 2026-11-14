@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"time"
 
 	"lockbylock/internal/game"
 )
@@ -47,6 +48,15 @@ type resultPage struct {
 	Notice   string
 }
 
+type historyRow struct {
+	Nickname     string
+	StartedAt    string
+	StartedAtISO string
+	Status       string
+	Attempts     int
+	Duration     string
+}
+
 func NewHandler(model *game.Game) http.Handler {
 	c := controller{
 		game:  model,
@@ -59,6 +69,7 @@ func NewHandler(model *game.Game) http.Handler {
 	mux.HandleFunc("GET /play", c.play)
 	mux.HandleFunc("POST /attempts", c.submitAnswer)
 	mux.HandleFunc("GET /result", c.result)
+	mux.HandleFunc("GET /history", c.history)
 	mux.Handle("GET /static/game.css", http.FileServerFS(assets))
 	return mux
 }
@@ -182,6 +193,33 @@ func (c controller) result(w http.ResponseWriter, r *http.Request) {
 		}
 		c.render(w, "result.html", page)
 	}
+}
+
+func (c controller) history(w http.ResponseWriter, r *http.Request) {
+	entries, err := c.game.History(r.Context())
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	rows := make([]historyRow, 0, len(entries))
+	for _, entry := range entries {
+		startedAt := time.Unix(entry.StartedAt, 0).Local()
+		row := historyRow{
+			Nickname:     entry.Nickname,
+			StartedAt:    startedAt.Format("02.01.2006 15:04:05"),
+			StartedAtISO: startedAt.Format(time.RFC3339),
+			Attempts:     entry.Attempts,
+		}
+		if entry.DurationSeconds == nil {
+			row.Status = fmt.Sprintf("Доступен замок %d", entry.LockPosition)
+			row.Duration = "—"
+		} else {
+			row.Status = "Завершено"
+			row.Duration = formatDuration(*entry.DurationSeconds)
+		}
+		rows = append(rows, row)
+	}
+	c.render(w, "history.html", rows)
 }
 
 func formatDuration(seconds int64) string {

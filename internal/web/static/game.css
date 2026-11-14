@@ -14,6 +14,11 @@ body {
 }
 
 .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
     padding: 1rem max(1rem, calc((100% - 46rem) / 2));
     background: #173c37;
 }
@@ -24,17 +29,75 @@ body {
     text-decoration: none;
 }
 
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.site-nav a {
+    color: #fff;
+    text-underline-offset: 0.2em;
+}
+
+.site-nav a[aria-current="page"] {
+    font-weight: 700;
+}
+
 main {
     padding: clamp(2rem, 8vw, 5rem) 1rem;
 }
 
-.lock {
-    max-width: 33rem;
+.lock, .history {
     margin: 0 auto;
     padding: clamp(1.25rem, 5vw, 2.5rem);
     border: 1px solid #d1ded9;
     border-radius: 1rem;
     background: #fff;
+}
+
+.lock {
+    max-width: 33rem;
+}
+
+.history {
+    max-width: 46rem;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.history table {
+    width: 100%;
+    min-width: 33rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    text-align: left;
+}
+
+.history th, .history td {
+    padding: 0.7rem 0.65rem;
+    border-bottom: 1px solid #d1ded9;
+    vertical-align: top;
+}
+
+.history thead th {
+    background: #eff4f2;
+}
+
+.history tbody th {
+    min-width: 6rem;
+    overflow-wrap: anywhere;
+}
+
+.history time {
+    white-space: nowrap;
+}
+
+.history .attempt-count {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 
 h1 {

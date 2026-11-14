@@ -1,0 +1,34 @@
+{{template "head" "История"}}
+<section class="history" aria-labelledby="history-title">
+    <h1 id="history-title">История прохождений</h1>
+    {{if .}}
+    <div class="table-scroll" role="region" aria-label="Таблица прохождений" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Псевдоним</th>
+                    <th scope="col">Время начала</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col" class="attempt-count">Попытки</th>
+                    <th scope="col">Длительность</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .}}
+                <tr>
+                    <th scope="row">{{.Nickname}}</th>
+                    <td><time datetime="{{.StartedAtISO}}">{{.StartedAt}}</time></td>
+                    <td>{{.Status}}</td>
+                    <td class="attempt-count">{{.Attempts}}</td>
+                    <td>{{.Duration}}</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <p>Пока нет прохождений.</p>
+    <a class="button" href="/">Начать игру</a>
+    {{end}}
+</section>
+{{template "foot"}}

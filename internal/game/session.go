@@ -57,11 +57,20 @@ func (r Result) DurationSeconds() int64 {
 	return r.FinishedAt - r.StartedAt
 }
 
+type HistoryEntry struct {
+	Nickname        string
+	StartedAt       int64
+	LockPosition    int
+	Attempts        int
+	DurationSeconds *int64
+}
+
 type Repository interface {
 	CreateSession(ctx context.Context, id, nickname string, startedAt int64) error
 	Session(ctx context.Context, id string) (Session, error)
 	RecordAttempt(ctx context.Context, attempt Attempt) error
 	Result(ctx context.Context, id string) (Result, error)
+	History(ctx context.Context) ([]HistoryEntry, error)
 }
 
 type Game struct {
@@ -96,6 +105,10 @@ func (g *Game) Result(ctx context.Context, id string) (Result, error) {
 		return Result{}, ErrSessionNotFound
 	}
 	return g.repo.Result(ctx, id)
+}
+
+func (g *Game) History(ctx context.Context) ([]HistoryEntry, error) {
+	return g.repo.History(ctx)
 }
 
 func (s Session) NewSubmission() Submission {

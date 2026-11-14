@@ -10,6 +10,10 @@
 <body>
     <header class="site-header">
         <a class="brand" href="/">LockByLock</a>
+        <nav class="site-nav" aria-label="Основное меню">
+            <a href="/"{{if eq . "Игра"}} aria-current="page"{{end}}>Игра</a>
+            <a href="/history"{{if eq . "История"}} aria-current="page"{{end}}>История</a>
+        </nav>
     </header>
     <main>
 {{end}}
