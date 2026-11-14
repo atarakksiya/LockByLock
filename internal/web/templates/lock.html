@@ -1,13 +1,9 @@
-{{if .Opened}}{{template "head" "Замок открыт"}}{{else}}{{template "head" (printf "Замок %d" .Position)}}{{end}}
+{{template "head" (printf "Замок %d" .Position)}}
 <section class="lock" aria-labelledby="lock-title">
     <p class="player">Игрок — {{.Nickname}}</p>
-    {{if .Opened}}
-    <h1 id="lock-title">Замок открыт!</h1>
-    {{if .Error}}<p class="error" role="status">{{.Error}}</p>{{end}}
-    <a class="button" href="/">Начать новую игру</a>
-    {{else}}
     <h1 id="lock-title">Замок {{.Position}}</h1>
     <p class="prompt">{{.Prompt}}</p>
+    {{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
     <form action="/attempts" method="post">
         <input type="hidden" name="lock_position" value="{{.Submission.LockPosition}}">
         <input type="hidden" name="submission_id" value="{{.Submission.ID}}">
@@ -17,6 +13,5 @@
         {{if .Error}}<p class="error" id="answer-error">{{.Error}}</p>{{end}}
         <button type="submit">Проверить ответ</button>
     </form>
-    {{end}}
 </section>
 {{template "foot"}}

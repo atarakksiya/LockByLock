@@ -27,7 +27,7 @@ func TestSubmitAnswerRedirectsToFeedback(t *testing.T) {
 		{name: "wrong answer", answer: "12", wantMessage: "Неверный ответ.", wantCount: 1},
 		{name: "significant zero", answer: "016", wantMessage: "Неверный ответ.", wantCount: 1},
 		{name: "empty after trimming", answer: " \t ", wantMessage: "Введи ответ, чтобы открыть замок."},
-		{name: "correct with spaces", answer: " 16 ", wantMessage: "Замок открыт!", wantCount: 1},
+		{name: "correct with spaces", answer: " 16 ", wantMessage: "Замок 2", wantCount: 1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -37,6 +37,57 @@ func TestSubmitAnswerRedirectsToFeedback(t *testing.T) {
 			assertPage(t, request(handler, http.MethodGet, location, nil, cookie), tc.wantMessage)
 			assertAttemptCount(t, path, cookie.Value, tc.wantCount)
 		})
+	}
+}
+
+func TestCompleteGameAndRejectPreviousLockForm(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "game.sqlite")
+	model, handler := openGame(t, path)
+	if location := redirectLocation(t, request(handler, http.MethodGet, "/result", nil, nil)); location != "/" {
+		t.Fatalf("result without session redirects to %q, want /", location)
+	}
+	cookie := startSession(t, handler, "Маша")
+	if location := redirectLocation(t, request(handler, http.MethodGet, "/result", nil, cookie)); location != "/play" {
+		t.Fatalf("unfinished result redirects to %q, want /play", location)
+	}
+	submit := func(form url.Values) string {
+		t.Helper()
+		return redirectLocation(t, request(handler, http.MethodPost, "/attempts", form, cookie))
+	}
+	submit(answerForm(t, model, cookie, "12"))
+	firstLock := answerForm(t, model, cookie, "16")
+	location := submit(firstLock)
+	assertPage(t, request(handler, http.MethodGet, location, nil, cookie), "Замок 2")
+	location = submit(firstLock)
+	assertPage(t, request(handler, http.MethodGet, location, nil, cookie), "Эта форма устарела.")
+	assertAttemptCount(t, path, cookie.Value, 2)
+
+	location = submit(answerForm(t, model, cookie, " КЛЮЧ "))
+	assertPage(t, request(handler, http.MethodGet, location, nil, cookie), "Замок 3")
+	lastLock := answerForm(t, model, cookie, "79")
+	if location = submit(lastLock); location != "/result" {
+		t.Fatalf("correct final answer redirects to %q, want /result", location)
+	}
+	assertPage(t, request(handler, http.MethodGet, location, nil, cookie), "Все замки открыты!")
+	if location = submit(lastLock); location != "/play?feedback=stale" {
+		t.Fatalf("final answer replay redirects to %q, want stale form feedback", location)
+	}
+	location = redirectLocation(t, request(handler, http.MethodGet, location, nil, cookie))
+	assertPage(t, request(handler, http.MethodGet, location, nil, cookie), "Эта форма устарела.")
+
+	result, err := model.Result(t.Context(), cookie.Value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Attempts != 4 || result.Errors != 1 || result.FinishedAt == 0 || result.DurationSeconds() < 0 {
+		t.Errorf("unexpected result: %+v", result)
+	}
+	session, err := model.Session(t.Context(), cookie.Value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !session.Finished || session.Lock.Position != 3 {
+		t.Errorf("session finished = %t, lock = %d, want finished at lock 3", session.Finished, session.Lock.Position)
 	}
 }
 

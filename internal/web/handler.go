@@ -3,6 +3,7 @@ package web
 import (
 	"embed"
 	"errors"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -14,7 +15,10 @@ import (
 //go:embed static/game.css templates/*.html
 var assets embed.FS
 
-const sessionCookie = "lockbylock_session"
+const (
+	sessionCookie    = "lockbylock_session"
+	staleFormMessage = "Эта форма устарела. Показано текущее состояние игры."
+)
 
 type controller struct {
 	game  *game.Game
@@ -31,8 +35,16 @@ type lockPage struct {
 	Prompt     string
 	Nickname   string
 	Error      string
-	Opened     bool
+	Notice     string
 	Submission game.Submission
+}
+
+type resultPage struct {
+	Nickname string
+	Duration string
+	Attempts int
+	Errors   int
+	Notice   string
 }
 
 func NewHandler(model *game.Game) http.Handler {
@@ -46,18 +58,19 @@ func NewHandler(model *game.Game) http.Handler {
 	mux.HandleFunc("POST /sessions", c.start)
 	mux.HandleFunc("GET /play", c.play)
 	mux.HandleFunc("POST /attempts", c.submitAnswer)
+	mux.HandleFunc("GET /result", c.result)
 	mux.Handle("GET /static/game.css", http.FileServerFS(assets))
 	return mux
 }
 
 func (c controller) home(w http.ResponseWriter, r *http.Request) {
-	_, err := c.game.Session(r.Context(), sessionID(r))
+	session, err := c.game.Session(r.Context(), sessionID(r))
 	if err != nil && !errors.Is(err, game.ErrSessionNotFound) {
 		internalError(w, err)
 		return
 	}
 	c.render(w, "home.html", homePage{
-		Continue:      err == nil,
+		Continue:      err == nil && !session.Finished,
 		NicknameError: r.URL.Query().Get("feedback") == "nickname",
 	})
 }
@@ -95,21 +108,27 @@ func (c controller) play(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
+	feedback := r.URL.Query().Get("feedback")
+	if session.Finished {
+		location := "/result"
+		if feedback == "stale" {
+			location += "?feedback=stale"
+		}
+		http.Redirect(w, r, location, http.StatusSeeOther)
+		return
+	}
 	page := lockPage{
-		Position: session.Lock.Position,
-		Prompt:   session.Lock.Prompt,
-		Nickname: session.Nickname,
-		Opened:   session.LockOpened,
+		Position:   session.Lock.Position,
+		Prompt:     session.Lock.Prompt,
+		Nickname:   session.Nickname,
+		Submission: session.NewSubmission(),
 	}
-	if !page.Opened {
-		page.Submission = session.NewSubmission()
-	}
-	switch feedback := r.URL.Query().Get("feedback"); {
-	case feedback == "stale":
-		page.Error = "Эта форма устарела. Показано текущее состояние игры."
-	case !page.Opened && feedback == string(game.AnswerEmpty):
+	switch feedback {
+	case "stale":
+		page.Notice = staleFormMessage
+	case string(game.AnswerEmpty):
 		page.Error = "Введи ответ, чтобы открыть замок."
-	case !page.Opened && feedback == string(game.AnswerIncorrect):
+	case string(game.AnswerIncorrect):
 		page.Error = "Неверный ответ. Попробуй ещё раз."
 	}
 	c.render(w, "lock.html", page)
@@ -133,10 +152,46 @@ func (c controller) submitAnswer(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/play?feedback=stale", http.StatusSeeOther)
 	case err != nil:
 		internalError(w, err)
+	case result == game.AnswerFinished:
+		http.Redirect(w, r, "/result", http.StatusSeeOther)
 	case result == game.AnswerCorrect:
 		http.Redirect(w, r, "/play", http.StatusSeeOther)
 	default:
 		http.Redirect(w, r, "/play?feedback="+string(result), http.StatusSeeOther)
+	}
+}
+
+func (c controller) result(w http.ResponseWriter, r *http.Request) {
+	result, err := c.game.Result(r.Context(), sessionID(r))
+	switch {
+	case errors.Is(err, game.ErrSessionNotFound):
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+	case errors.Is(err, game.ErrGameInProgress):
+		http.Redirect(w, r, "/play", http.StatusSeeOther)
+	case err != nil:
+		internalError(w, err)
+	default:
+		page := resultPage{
+			Nickname: result.Nickname,
+			Duration: formatDuration(result.DurationSeconds()),
+			Attempts: result.Attempts,
+			Errors:   result.Errors,
+		}
+		if r.URL.Query().Get("feedback") == "stale" {
+			page.Notice = staleFormMessage
+		}
+		c.render(w, "result.html", page)
+	}
+}
+
+func formatDuration(seconds int64) string {
+	switch {
+	case seconds >= 3600:
+		return fmt.Sprintf("%d ч %d мин %d с", seconds/3600, seconds%3600/60, seconds%60)
+	case seconds >= 60:
+		return fmt.Sprintf("%d мин %d с", seconds/60, seconds%60)
+	default:
+		return fmt.Sprintf("%d с", seconds)
 	}
 }
 

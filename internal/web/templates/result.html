@@ -1,0 +1,22 @@
+{{template "head" "Результат"}}
+<section class="lock" aria-labelledby="result-title">
+    <p class="player">Игрок — {{.Nickname}}</p>
+    <h1 id="result-title">Все замки открыты!</h1>
+    {{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
+    <dl class="result-summary">
+        <div>
+            <dt>Длительность</dt>
+            <dd>{{.Duration}}</dd>
+        </div>
+        <div>
+            <dt>Попыток</dt>
+            <dd>{{.Attempts}}</dd>
+        </div>
+        <div>
+            <dt>Ошибок</dt>
+            <dd>{{.Errors}}</dd>
+        </div>
+    </dl>
+    <a class="button" href="/">Начать новую игру</a>
+</section>
+{{template "foot"}}

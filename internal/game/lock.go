@@ -15,6 +15,7 @@ const (
 	AnswerEmpty     AnswerResult = "empty"
 	AnswerIncorrect AnswerResult = "incorrect"
 	AnswerCorrect   AnswerResult = "correct"
+	AnswerFinished  AnswerResult = "finished"
 )
 
 func NewLock(id, position int, prompt, correctAnswer string) Lock {

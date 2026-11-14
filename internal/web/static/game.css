@@ -63,6 +63,35 @@ h1 {
     font-weight: 600;
 }
 
+.notice {
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: #eff4f2;
+}
+
+.result-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+.result-summary div {
+    padding: 0.75rem;
+    border: 1px solid #d1ded9;
+    border-radius: 0.5rem;
+}
+
+.result-summary dt {
+    color: #48615b;
+    font-size: 0.875rem;
+}
+
+.result-summary dd {
+    margin: 0.25rem 0 0;
+    font-weight: 700;
+}
+
 form {
     display: grid;
     gap: 0.5rem;
