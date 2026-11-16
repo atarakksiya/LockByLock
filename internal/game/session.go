@@ -71,6 +71,7 @@ type Repository interface {
 	RecordAttempt(ctx context.Context, attempt Attempt) error
 	Result(ctx context.Context, id string) (Result, error)
 	History(ctx context.Context) ([]HistoryEntry, error)
+	Statistics(ctx context.Context) (Statistics, error)
 }
 
 type Game struct {

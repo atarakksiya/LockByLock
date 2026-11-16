@@ -1,0 +1,51 @@
+{{template "head" "Статистика"}}
+<section class="report" aria-labelledby="statistics-title">
+    <h1 id="statistics-title">Статистика игры</h1>
+    <dl class="result-summary statistics-summary">
+        <div>
+            <dt>Начато</dt>
+            <dd>{{.Started}}</dd>
+        </div>
+        <div>
+            <dt>Завершено</dt>
+            <dd>{{.Completed}}</dd>
+        </div>
+        <div>
+            <dt>Доля завершения</dt>
+            <dd>{{.CompletionRate}}</dd>
+        </div>
+        <div>
+            <dt>Всего попыток</dt>
+            <dd>{{.Attempts}}</dd>
+        </div>
+        <div>
+            <dt>Среднее время прохождения</dt>
+            <dd>{{.AverageDuration}}</dd>
+        </div>
+    </dl>
+
+    <h2 id="locks-title">По замкам</h2>
+    <div class="table-scroll" role="region" aria-labelledby="locks-title" tabindex="0">
+        <table class="report-table statistics-table">
+            <thead>
+                <tr>
+                    <th scope="col">Замок</th>
+                    <th scope="col" class="number">Дошли</th>
+                    <th scope="col" class="number">Открыли</th>
+                    <th scope="col" class="number">Ошибки</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Locks}}
+                <tr>
+                    <th scope="row">{{.Position}}</th>
+                    <td class="number">{{.Reached}}</td>
+                    <td class="number">{{.Opened}}</td>
+                    <td class="number">{{.Errors}}</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</section>
+{{template "foot"}}

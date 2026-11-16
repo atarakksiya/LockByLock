@@ -48,7 +48,7 @@ main {
     padding: clamp(2rem, 8vw, 5rem) 1rem;
 }
 
-.lock, .history {
+.lock, .report {
     margin: 0 auto;
     padding: clamp(1.25rem, 5vw, 2.5rem);
     border: 1px solid #d1ded9;
@@ -60,42 +60,54 @@ main {
     max-width: 33rem;
 }
 
-.history {
+.report {
     max-width: 46rem;
+}
+
+.report h2 {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.25rem;
 }
 
 .table-scroll {
     overflow-x: auto;
 }
 
-.history table {
+.report-table {
     width: 100%;
-    min-width: 33rem;
     border-collapse: collapse;
     font-size: 0.9375rem;
     text-align: left;
 }
 
-.history th, .history td {
+.history-table {
+    min-width: 33rem;
+}
+
+.report-table th, .report-table td {
     padding: 0.7rem 0.65rem;
     border-bottom: 1px solid #d1ded9;
     vertical-align: top;
 }
 
-.history thead th {
+.statistics-table th, .statistics-table td {
+    padding-inline: clamp(0.35rem, 1.6vw, 0.65rem);
+}
+
+.report-table thead th {
     background: #eff4f2;
 }
 
-.history tbody th {
+.history-table tbody th {
     min-width: 6rem;
     overflow-wrap: anywhere;
 }
 
-.history time {
+.history-table time {
     white-space: nowrap;
 }
 
-.history .attempt-count {
+.report-table .number {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
@@ -153,6 +165,20 @@ h1 {
 .result-summary dd {
     margin: 0.25rem 0 0;
     font-weight: 700;
+}
+
+.statistics-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.statistics-summary div:last-child {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 42rem) {
+    .statistics-summary {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 form {

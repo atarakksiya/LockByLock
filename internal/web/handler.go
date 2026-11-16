@@ -70,6 +70,7 @@ func NewHandler(model *game.Game) http.Handler {
 	mux.HandleFunc("POST /attempts", c.submitAnswer)
 	mux.HandleFunc("GET /result", c.result)
 	mux.HandleFunc("GET /history", c.history)
+	mux.HandleFunc("GET /stats", c.statistics)
 	mux.Handle("GET /static/game.css", http.FileServerFS(assets))
 	return mux
 }
