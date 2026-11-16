@@ -40,6 +40,25 @@ func TestSubmitAnswerRedirectsToFeedback(t *testing.T) {
 	}
 }
 
+func TestAttemptWithoutSessionExplainsHowToContinue(t *testing.T) {
+	_, handler := openGame(t, filepath.Join(t.TempDir(), "game.sqlite"))
+	posted := request(handler, http.MethodPost, "/attempts", url.Values{"answer": {"16"}}, nil)
+	location := redirectLocation(t, posted)
+	assertPage(t, request(handler, http.MethodGet, location, nil, nil), "Сессия недоступна. Начни новую игру.")
+}
+
+func TestMalformedFormUsesErrorPage(t *testing.T) {
+	_, handler := openGame(t, filepath.Join(t.TempDir(), "game.sqlite"))
+	r := httptest.NewRequest(http.MethodPost, "/sessions", strings.NewReader("nickname=%zz"))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != http.StatusBadRequest || w.Header().Get("Content-Type") != "text/html; charset=utf-8" ||
+		!strings.Contains(w.Body.String(), "Не удалось прочитать форму") {
+		t.Errorf("response = %d %q, want an HTML error page with status 400", w.Code, w.Header().Get("Content-Type"))
+	}
+}
+
 func TestCompleteGameAndRejectPreviousLockForm(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "game.sqlite")
 	model, handler := openGame(t, path)

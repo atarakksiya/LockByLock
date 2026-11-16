@@ -1,8 +1,8 @@
-{{template "head" "Результат"}}
+{{template "head" (page "Результат" "/result")}}
 <section class="lock" aria-labelledby="result-title">
     <p class="player">Игрок — {{.Nickname}}</p>
     <h1 id="result-title">Все замки открыты!</h1>
-    {{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
+    {{template "notice" .Notice}}
     <dl class="result-summary">
         <div>
             <dt>Длительность</dt>

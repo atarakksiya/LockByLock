@@ -21,6 +21,11 @@ const (
 	staleFormMessage = "Эта форма устарела. Показано текущее состояние игры."
 )
 
+type pageMeta struct {
+	Title string
+	Path  string
+}
+
 type controller struct {
 	game  *game.Game
 	pages *template.Template
@@ -29,6 +34,7 @@ type controller struct {
 type homePage struct {
 	Continue      bool
 	NicknameError bool
+	Notice        string
 }
 
 type lockPage struct {
@@ -57,10 +63,18 @@ type historyRow struct {
 	Duration     string
 }
 
+type errorPage struct {
+	Title   string
+	Message string
+}
+
 func NewHandler(model *game.Game) http.Handler {
+	markup := template.New("").Funcs(template.FuncMap{
+		"page": func(title, path string) pageMeta { return pageMeta{Title: title, Path: path} },
+	})
 	c := controller{
 		game:  model,
-		pages: template.Must(template.ParseFS(assets, "templates/*.html")),
+		pages: template.Must(markup.ParseFS(assets, "templates/*.html")),
 	}
 
 	mux := http.NewServeMux()
@@ -78,17 +92,22 @@ func NewHandler(model *game.Game) http.Handler {
 func (c controller) home(w http.ResponseWriter, r *http.Request) {
 	session, err := c.game.Session(r.Context(), sessionID(r))
 	if err != nil && !errors.Is(err, game.ErrSessionNotFound) {
-		internalError(w, err)
+		c.internalError(w, err)
 		return
 	}
-	c.render(w, "home.html", homePage{
+	feedback := r.URL.Query().Get("feedback")
+	page := homePage{
 		Continue:      err == nil && !session.Finished,
-		NicknameError: r.URL.Query().Get("feedback") == "nickname",
-	})
+		NicknameError: feedback == "nickname",
+	}
+	if feedback == "session" {
+		page.Notice = "Сессия недоступна. Начни новую игру."
+	}
+	c.render(w, "home.html", page)
 }
 
 func (c controller) start(w http.ResponseWriter, r *http.Request) {
-	if !parseForm(w, r) {
+	if !c.parseForm(w, r) {
 		return
 	}
 	id, err := c.game.Start(r.Context(), r.PostForm.Get("nickname"))
@@ -97,7 +116,7 @@ func (c controller) start(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		internalError(w, err)
+		c.internalError(w, err)
 		return
 	}
 	http.SetCookie(w, &http.Cookie{
@@ -117,7 +136,7 @@ func (c controller) play(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		internalError(w, err)
+		c.internalError(w, err)
 		return
 	}
 	feedback := r.URL.Query().Get("feedback")
@@ -147,7 +166,7 @@ func (c controller) play(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c controller) submitAnswer(w http.ResponseWriter, r *http.Request) {
-	if !parseForm(w, r) {
+	if !c.parseForm(w, r) {
 		return
 	}
 	position, _ := strconv.Atoi(r.PostForm.Get("lock_position"))
@@ -159,11 +178,11 @@ func (c controller) submitAnswer(w http.ResponseWriter, r *http.Request) {
 	result, err := c.game.Submit(r.Context(), sessionID(r), form, r.PostForm.Get("answer"))
 	switch {
 	case errors.Is(err, game.ErrSessionNotFound):
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		http.Redirect(w, r, "/?feedback=session", http.StatusSeeOther)
 	case errors.Is(err, game.ErrStaleForm):
 		http.Redirect(w, r, "/play?feedback=stale", http.StatusSeeOther)
 	case err != nil:
-		internalError(w, err)
+		c.internalError(w, err)
 	case result == game.AnswerFinished:
 		http.Redirect(w, r, "/result", http.StatusSeeOther)
 	case result == game.AnswerCorrect:
@@ -181,7 +200,7 @@ func (c controller) result(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, game.ErrGameInProgress):
 		http.Redirect(w, r, "/play", http.StatusSeeOther)
 	case err != nil:
-		internalError(w, err)
+		c.internalError(w, err)
 	default:
 		page := resultPage{
 			Nickname: result.Nickname,
@@ -199,7 +218,7 @@ func (c controller) result(w http.ResponseWriter, r *http.Request) {
 func (c controller) history(w http.ResponseWriter, r *http.Request) {
 	entries, err := c.game.History(r.Context())
 	if err != nil {
-		internalError(w, err)
+		c.internalError(w, err)
 		return
 	}
 	rows := make([]historyRow, 0, len(entries))
@@ -242,24 +261,35 @@ func sessionID(r *http.Request) string {
 	return cookie.Value
 }
 
-func parseForm(w http.ResponseWriter, r *http.Request) bool {
+func (c controller) parseForm(w http.ResponseWriter, r *http.Request) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "Не удалось прочитать форму.", http.StatusBadRequest)
+		c.renderStatus(w, http.StatusBadRequest, "error.html", errorPage{
+			Title:   "Не удалось прочитать форму",
+			Message: "Вернись на страницу игры и отправь форму снова.",
+		})
 		return false
 	}
 	return true
 }
 
 func (c controller) render(w http.ResponseWriter, name string, data any) {
+	c.renderStatus(w, http.StatusOK, name, data)
+}
+
+func (c controller) renderStatus(w http.ResponseWriter, status int, name string, data any) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
 	if err := c.pages.ExecuteTemplate(w, name, data); err != nil {
 		log.Printf("Ошибка вывода страницы: %v", err)
 	}
 }
 
-func internalError(w http.ResponseWriter, err error) {
+func (c controller) internalError(w http.ResponseWriter, err error) {
 	log.Printf("Ошибка обработки запроса: %v", err)
-	http.Error(w, "Не удалось загрузить или сохранить игру. Попробуй ещё раз.", http.StatusInternalServerError)
+	c.renderStatus(w, http.StatusInternalServerError, "error.html", errorPage{
+		Title:   "Не удалось загрузить или сохранить игру",
+		Message: "Попробуй открыть страницу ещё раз.",
+	})
 }

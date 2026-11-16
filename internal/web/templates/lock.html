@@ -1,15 +1,15 @@
-{{template "head" (printf "Замок %d" .Position)}}
+{{template "head" (page (printf "Замок %d" .Position) "/play")}}
 <section class="lock" aria-labelledby="lock-title">
     <p class="player">Игрок — {{.Nickname}}</p>
     <h1 id="lock-title">Замок {{.Position}}</h1>
-    <p class="prompt">{{.Prompt}}</p>
-    {{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
-    <form action="/attempts" method="post">
+    <p class="prompt" id="lock-prompt">{{.Prompt}}</p>
+    {{template "notice" .Notice}}
+    <form action="/attempts" method="post" novalidate>
         <input type="hidden" name="lock_position" value="{{.Submission.LockPosition}}">
         <input type="hidden" name="submission_id" value="{{.Submission.ID}}">
         <input type="hidden" name="session_key" value="{{.Submission.SessionKey}}">
         <label for="answer">Ответ</label>
-        <input id="answer" name="answer" type="text" autocomplete="off" required{{if .Error}} aria-invalid="true" aria-describedby="answer-error"{{end}}>
+        <input id="answer" name="answer" type="text" autocomplete="off" required aria-describedby="{{if .Error}}answer-error {{end}}lock-prompt"{{if .Error}} autofocus aria-invalid="true"{{end}}>
         {{if .Error}}<p class="error" id="answer-error">{{.Error}}</p>{{end}}
         <button type="submit">Проверить ответ</button>
     </form>

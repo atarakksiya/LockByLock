@@ -13,13 +13,30 @@ body {
     margin: 0;
 }
 
+.skip-link {
+    position: absolute;
+    z-index: 1;
+    top: 0.75rem;
+    left: 1rem;
+    padding: 0.7rem 1rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #173c37;
+    font-weight: 700;
+    transform: translateY(-150%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
 .site-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    padding: 1rem max(1rem, calc((100% - 46rem) / 2));
+    gap: 0.5rem 1.25rem;
+    padding: 0.65rem max(1rem, calc((100% - 46rem) / 2));
     background: #173c37;
 }
 
@@ -32,16 +49,32 @@ body {
 .site-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.35rem;
 }
 
 .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.5rem;
     color: #fff;
+    text-decoration: none;
     text-underline-offset: 0.2em;
 }
 
-.site-nav a[aria-current="page"] {
+.site-nav a:hover {
+    text-decoration: underline;
+}
+
+.site-nav a[aria-current] {
+    background: #dcefe7;
+    color: #173c37;
     font-weight: 700;
+}
+
+.site-header :focus-visible {
+    outline-color: #ffd79c;
 }
 
 main {
@@ -107,6 +140,10 @@ main {
     white-space: nowrap;
 }
 
+.history-label {
+    display: none;
+}
+
 .report-table .number {
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -140,8 +177,10 @@ h1 {
 
 .notice {
     padding: 0.75rem;
+    border-inline-start: 3px solid #176253;
     border-radius: 0.5rem;
     background: #eff4f2;
+    line-height: 1.45;
 }
 
 .result-summary {
@@ -190,8 +229,15 @@ label {
     font-weight: 600;
 }
 
+.form-hint {
+    margin: 0;
+    color: #48615b;
+    font-size: 0.875rem;
+}
+
 input {
     width: 100%;
+    min-height: 2.75rem;
     border: 1px solid #687d75;
     border-radius: 0.5rem;
     padding: 0.65rem 0.75rem;
@@ -205,12 +251,20 @@ input[aria-invalid="true"] {
 
 .error {
     margin: 0;
-    color: #9a3324;
+    padding: 0.65rem 0.75rem;
+    border-inline-start: 3px solid #9a3324;
+    border-radius: 0.4rem;
+    background: #fcedea;
+    color: #8c2a1d;
+    line-height: 1.45;
 }
 
 button, .button {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     justify-self: start;
+    min-height: 2.75rem;
     margin-top: 0.5rem;
     border: 0;
     border-radius: 0.5rem;
@@ -228,6 +282,88 @@ button:hover, .button:hover {
 }
 
 :focus-visible {
-    outline: 3px solid #bd681e;
+    outline: 3px solid #92500b;
     outline-offset: 3px;
+}
+
+main:focus-visible {
+    outline-offset: -4px;
+}
+
+@media (max-width: 44rem) {
+    .history-table {
+        display: block;
+        min-width: 0;
+    }
+
+    .history-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .history-table tbody {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .history-table tbody tr {
+        display: grid;
+        min-width: 0;
+        border: 1px solid #d1ded9;
+        border-radius: 0.75rem;
+    }
+
+    .history-table tbody th {
+        display: block;
+        min-width: 0;
+        padding: 0.6rem 0.75rem;
+        border: 0;
+        border-radius: 0.75rem 0.75rem 0 0;
+        background: #eff4f2;
+    }
+
+    .history-table td {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 0.5rem;
+        padding: 0.45rem 0.75rem;
+        border: 0;
+    }
+
+    .history-label {
+        display: block;
+        color: #48615b;
+        font-size: 0.875rem;
+    }
+
+    .history-table time {
+        white-space: normal;
+    }
+
+    .history-table .number {
+        text-align: left;
+    }
+}
+
+@media (max-width: 26rem) {
+    .report {
+        padding-inline: 0.875rem;
+    }
+
+    .statistics-table {
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .statistics-table th, .statistics-table td {
+        padding-inline: 0.25rem;
+    }
+
+    form button {
+        width: 100%;
+    }
 }

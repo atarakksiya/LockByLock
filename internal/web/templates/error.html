@@ -1,0 +1,7 @@
+{{template "head" (page .Title "")}}
+<section class="lock" aria-labelledby="error-title">
+    <h1 id="error-title">{{.Title}}</h1>
+    <p>{{.Message}}</p>
+    <a class="button" href="/">На главную</a>
+</section>
+{{template "foot"}}

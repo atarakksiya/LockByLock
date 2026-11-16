@@ -1,26 +1,38 @@
-{{template "head" "История"}}
+{{template "head" (page "История" "/history")}}
 <section class="report" aria-labelledby="history-title">
     <h1 id="history-title">История прохождений</h1>
     {{if .}}
     <div class="table-scroll" role="region" aria-label="Таблица прохождений" tabindex="0">
-        <table class="report-table history-table">
-            <thead>
-                <tr>
-                    <th scope="col">Псевдоним</th>
-                    <th scope="col">Время начала</th>
-                    <th scope="col">Статус</th>
-                    <th scope="col" class="number">Попытки</th>
-                    <th scope="col">Длительность</th>
+        <table class="report-table history-table" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Псевдоним</th>
+                    <th scope="col" role="columnheader">Время начала</th>
+                    <th scope="col" role="columnheader">Статус</th>
+                    <th scope="col" role="columnheader" class="number">Попытки</th>
+                    <th scope="col" role="columnheader">Длительность</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {{range .}}
-                <tr>
-                    <th scope="row">{{.Nickname}}</th>
-                    <td><time datetime="{{.StartedAtISO}}">{{.StartedAt}}</time></td>
-                    <td>{{.Status}}</td>
-                    <td class="number">{{.Attempts}}</td>
-                    <td>{{.Duration}}</td>
+                <tr role="row">
+                    <th scope="row" role="rowheader">{{.Nickname}}</th>
+                    <td role="cell">
+                        <span class="history-label" aria-hidden="true">Время начала</span>
+                        <time datetime="{{.StartedAtISO}}">{{.StartedAt}}</time>
+                    </td>
+                    <td role="cell">
+                        <span class="history-label" aria-hidden="true">Статус</span>
+                        <span>{{.Status}}</span>
+                    </td>
+                    <td role="cell" class="number">
+                        <span class="history-label" aria-hidden="true">Попытки</span>
+                        <span>{{.Attempts}}</span>
+                    </td>
+                    <td role="cell">
+                        <span class="history-label" aria-hidden="true">Длительность</span>
+                        <span>{{.Duration}}</span>
+                    </td>
                 </tr>
                 {{end}}
             </tbody>

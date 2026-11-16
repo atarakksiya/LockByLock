@@ -22,7 +22,7 @@ type statisticsPage struct {
 func (c controller) statistics(w http.ResponseWriter, r *http.Request) {
 	stats, err := c.game.Statistics(r.Context())
 	if err != nil {
-		internalError(w, err)
+		c.internalError(w, err)
 		return
 	}
 	page := statisticsPage{

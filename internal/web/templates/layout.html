@@ -4,20 +4,25 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{.}} — LockByLock</title>
+    <title>{{.Title}} — LockByLock</title>
     <link rel="stylesheet" href="/static/game.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">К содержанию</a>
     <header class="site-header">
         <a class="brand" href="/">LockByLock</a>
         <nav class="site-nav" aria-label="Основное меню">
-            <a href="/"{{if eq . "Игра"}} aria-current="page"{{end}}>Игра</a>
-            <a href="/history"{{if eq . "История"}} aria-current="page"{{end}}>История</a>
-            <a href="/stats"{{if eq . "Статистика"}} aria-current="page"{{end}}>Статистика</a>
+            <a href="/"{{if eq .Path "/"}} aria-current="page"{{else if or (eq .Path "/play") (eq .Path "/result")}} aria-current="location"{{end}}>Игра</a>
+            <a href="/history"{{if eq .Path "/history"}} aria-current="page"{{end}}>История</a>
+            <a href="/stats"{{if eq .Path "/stats"}} aria-current="page"{{end}}>Статистика</a>
         </nav>
     </header>
-    <main>
+    <main id="main-content" tabindex="-1">
 {{end}}
+
+{{define "notice" -}}
+    {{if .}}<p class="notice" role="status" tabindex="-1" autofocus>{{.}}</p>{{end}}
+{{- end}}
 
 {{define "foot" -}}
     </main>
