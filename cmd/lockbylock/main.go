@@ -21,6 +21,10 @@ func main() {
 }
 
 func run() error {
+	addr := os.Getenv("LOCKBYLOCK_ADDR")
+	if addr == "" {
+		addr = "127.0.0.1:8080"
+	}
 	dbPath := os.Getenv("LOCKBYLOCK_DB")
 	if dbPath == "" {
 		dbPath = filepath.Join("data", "lockbylock.sqlite")
@@ -35,7 +39,7 @@ func run() error {
 	defer store.Close()
 
 	server := &http.Server{
-		Addr:              "127.0.0.1:8080",
+		Addr:              addr,
 		Handler:           web.NewHandler(game.New(store)),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
